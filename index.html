@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f625c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Walking Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>My Walking Tracker</title>
+<style>
+:root{--green:#1f625c;--green2:#e6f1ee;--ink:#20312f;--muted:#71817e;--line:#e1e9e6;--bg:#f5f8f7;--white:#fff;--red:#b94c45}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(22px + env(safe-area-inset-bottom))}
+.wrap{max-width:620px;margin:auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 18px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:white;font-size:23px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.4px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{font-size:11px;color:var(--green);background:var(--green2);padding:7px 10px;border-radius:30px;font-weight:700}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 2px 8px #173b3210}
+h2{font-size:16px;margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#52625f;margin-bottom:7px}
+input{width:100%;border:1px solid #dbe5e1;border-radius:12px;padding:13px 12px;font-size:17px;color:var(--ink);background:#fbfdfc;outline:none;min-height:48px}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px #1f625c18}
+.full{grid-column:1/-1}
+button{border:0;border-radius:13px;min-height:47px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{width:100%;background:var(--green);color:white;margin-top:14px}
+.secondary{background:var(--green2);color:var(--green)}
+.danger{background:#fff0ee;color:var(--red)}
+.note{font-size:11px;color:var(--muted);line-height:1.4;margin:10px 1px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f7faf9;border-radius:13px;padding:13px 10px}
+.stat strong{display:block;font-size:23px;letter-spacing:-.6px}.stat span{font-size:11px;color:var(--muted)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sectionhead h2{margin:0}
+.tabs{display:flex;gap:7px}.tab{font-size:12px;padding:7px 10px;min-height:32px;background:#f0f5f3;color:#53635f}.tab.active{background:var(--green);color:white}
+.chartbox{height:175px;position:relative}.chartbox canvas{width:100%;height:100%}
+.chartlabel{font-size:11px;color:var(--muted);margin-top:6px}
+.historyrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.historyrow:last-child{border-bottom:0;padding-bottom:0}.date{font-size:13px;font-weight:750}.details{font-size:12px;color:var(--muted);margin-top:4px}
+.rowactions{display:flex;gap:6px}.mini{min-height:32px;padding:6px 9px;font-size:11px;border-radius:9px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{flex:1;font-size:12px;min-width:120px}
+footer{text-align:center;color:#8a9995;font-size:10px;padding:6px}
+@media(max-width:360px){.wrap{padding:12px}.card{padding:14px}.stats{gap:6px}.stat strong{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">↗</div><div><h1>My Walking Tracker</h1><div class="sub">A little progress, one walk at a time</div></div></div>
+ <div class="pill">PERSONAL</div>
+</header>
+
+<section class="card">
+ <h2 id="formTitle">Log a walk</h2>
+ <form id="walkForm">
+  <div class="formgrid">
+   <div class="full"><label for="walkDate">DATE</label><input id="walkDate" type="date" required></div>
+   <div><label for="weight">WEIGHT (LB)</label><input id="weight" type="number" min="0" max="999" step="0.1" inputmode="decimal" placeholder="e.g. 185.0"></div>
+   <div><label for="miles">MILES WALKED</label><input id="miles" type="number" min="0.01" max="999" step="0.01" inputmode="decimal" placeholder="e.g. 2.5" required></div>
+   <div class="full"><label for="minutes">TIME WALKED (MINUTES)</label><input id="minutes" type="number" min="1" max="9999" step="1" inputmode="numeric" placeholder="e.g. 45" required></div>
+  </div>
+  <button class="primary" type="submit" id="saveBtn">＋ Save Walk</button>
+  <div class="note">Weight is optional, so you can log a walk without weighing in every day. If you log more than one walk on a date, each walk is kept separately.</div>
+ </form>
+</section>
+
+<section class="card">
+ <h2>Your totals</h2>
+ <div class="stats">
+  <div class="stat"><strong id="totalMiles">0.00</strong><span>Total miles</span></div>
+  <div class="stat"><strong id="totalWalks">0</strong><span>Walks logged</span></div>
+  <div class="stat"><strong id="totalTime">0h</strong><span>Time walked</span></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="sectionhead"><h2>Progress</h2><div class="tabs"><button class="tab active" data-chart="miles">Miles</button><button class="tab" data-chart="weight">Weight</button></div></div>
+ <div class="chartbox"><canvas id="chart"></canvas></div>
+ <div class="chartlabel" id="chartLabel">Miles walked by date</div>
+</section>
+
+<section class="card">
+ <div class="sectionhead"><h2>Walking history</h2><span class="sub" id="entryCount">0 entries</span></div>
+ <div id="history"><div class="empty">Your walks will appear here after you save your first entry.</div></div>
+</section>
+
+<section class="card">
+ <h2>Data & backup</h2>
+ <div class="tools">
+  <button class="secondary" id="exportBtn">Export CSV</button>
+  <button class="secondary" id="backupBtn">Backup data</button>
+  <button class="secondary" id="restoreBtn">Restore backup</button>
+  <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+ </div>
+ <div class="note">Your entries are saved in this browser on this iPhone. Export or back up your data periodically, especially before changing or replacing your phone.</div>
+</section>
+<footer>My Walking Tracker · Your data stays on this device</footer>
+</div>
+<script>
+const KEY='myWalkingTracker.entries.v1';
+let entries=load(), editId=null, chartMode='miles';
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+$('walkDate').value=today();
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function pace(e){return e.miles>0?e.minutes/e.miles:0}
+function fmtPace(n){if(!Number.isFinite(n)||n<=0)return '—';let m=Math.floor(n),s=Math.round((n-m)*60);if(s===60){m++;s=0}return `${m}:${String(s).padStart(2,'0')} /mi`}
+function render(){
+ const sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created);
+ const miles=entries.reduce((s,e)=>s+e.miles,0), mins=entries.reduce((s,e)=>s+e.minutes,0);
+ $('totalMiles').textContent=miles.toFixed(2);$('totalWalks').textContent=entries.length;
+ $('totalTime').textContent=mins>=60?`${Math.floor(mins/60)}h${mins%60?` ${mins%60}m`:''}`:`${mins}m`;
+ $('entryCount').textContent=`${entries.length} ${entries.length===1?'entry':'entries'}`;
+ $('history').innerHTML=sorted.length?sorted.map(e=>`<div class="historyrow"><div><div class="date">${fmtDate(e.date)}</div><div class="details">${e.miles.toFixed(2)} mi · ${e.minutes} min · ${fmtPace(pace(e))}${e.weight!=null?' · '+e.weight.toFixed(1)+' lb':''}</div></div><div class="rowactions"><button class="mini secondary" data-edit="${e.id}">Edit</button><button class="mini danger" data-delete="${e.id}">Delete</button></div></div>`).join(''):'<div class="empty">Your walks will appear here after you save your first entry.</div>';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteEntry(b.dataset.delete));
+ drawChart();
+}
+$('walkForm').addEventListener('submit',ev=>{
+ ev.preventDefault();const date=$('walkDate').value,miles=Number($('miles').value),minutes=Number($('minutes').value),weight=$('weight').value.trim()===''?null:Number($('weight').value);
+ if(!date||!Number.isFinite(miles)||miles<=0||!Number.isInteger(minutes)||minutes<=0||(weight!==null&&(!Number.isFinite(weight)||weight<=0))){alert('Please enter a valid date, distance, time, and weight (if supplied).');return}
+ if(editId){const i=entries.findIndex(e=>e.id===editId);if(i>=0)entries[i]={...entries[i],date,miles,minutes,weight};editId=null}
+ else entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date,miles,minutes,weight,created:Date.now()});
+ persist();$('walkForm').reset();$('walkDate').value=today();$('formTitle').textContent='Log a walk';$('saveBtn').textContent='＋ Save Walk';render();
+});
+function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editId=id;$('walkDate').value=e.date;$('weight').value=e.weight??'';$('miles').value=e.miles;$('minutes').value=e.minutes;$('formTitle').textContent='Edit walk';$('saveBtn').textContent='Save Changes';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteEntry(id){if(!confirm('Delete this walking entry?'))return;entries=entries.filter(e=>e.id!==id);persist();render()}
+document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{chartMode=b.dataset.chart;document.querySelectorAll('[data-chart]').forEach(x=>x.classList.toggle('active',x===b));drawChart()});
+function drawChart(){
+ const c=$('chart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ c.width=Math.max(1,rect.width*dpr);c.height=Math.max(1,rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const w=rect.width,h=rect.height,pad={l:36,r:10,t:14,b:28};ctx.clearRect(0,0,w,h);
+ let vals;
+ if(chartMode==='miles'){
+  const grouped={};entries.forEach(e=>grouped[e.date]=(grouped[e.date]||0)+e.miles);
+  vals=Object.keys(grouped).sort().map(date=>({date,value:grouped[date]}));$('chartLabel').textContent='Total miles walked per day';
+ }else{
+  const grouped={};entries.filter(e=>e.weight!=null).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created).forEach(e=>grouped[e.date]=e.weight);
+  vals=Object.keys(grouped).sort().map(date=>({date,value:grouped[date]}));$('chartLabel').textContent='Recorded weight over time';
+ }
+ if(!vals.length){ctx.fillStyle='#83928e';ctx.font='13px -apple-system, sans-serif';ctx.textAlign='center';ctx.fillText(chartMode==='weight'?'Add a weight to see your progress':'Log a walk to see your progress',w/2,h/2);return}
+ if(vals.length>12)vals=vals.slice(-12);
+ const min=Math.min(...vals.map(v=>v.value)),max=Math.max(...vals.map(v=>v.value)),range=max-min||Math.max(max*.15,1);
+ const low=chartMode==='weight'?min-range*.15:0,high=max+range*.15;
+ const x=i=>pad.l+(vals.length===1?(w-pad.l-pad.r)/2:i*(w-pad.l-pad.r)/(vals.length-1));
+ const y=v=>pad.t+(high-v)/(high-low)*(h-pad.t-pad.b);
+ ctx.strokeStyle='#e7eeeb';ctx.lineWidth=1;ctx.fillStyle='#83928e';ctx.font='10px -apple-system, sans-serif';ctx.textAlign='right';
+ for(let i=0;i<4;i++){let yy=pad.t+i*(h-pad.t-pad.b)/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();let v=high-i*(high-low)/3;ctx.fillText(chartMode==='miles'?v.toFixed(1):v.toFixed(0),pad.l-7,yy+3)}
+ ctx.strokeStyle='#1f625c';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v.value)):ctx.moveTo(x(i),y(v.value)));ctx.stroke();
+ vals.forEach((v,i)=>{ctx.beginPath();ctx.fillStyle='#1f625c';ctx.arc(x(i),y(v.value),3.5,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#83928e';ctx.textAlign='center';const indexes=vals.length<=5?vals.map((_,i)=>i):[0,Math.floor((vals.length-1)/2),vals.length-1];
+ indexes.forEach(i=>ctx.fillText(new Date(vals[i].date+'T12:00:00').toLocaleDateString(undefined,{month:'numeric',day:'numeric'}),x(i),h-7));
+}
+window.addEventListener('resize',drawChart);
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+$('exportBtn').onclick=()=>{const rows=[['Date','Weight (lb)','Miles','Minutes','Pace (min/mile)'],...entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.weight??'',e.miles,e.minutes,fmtPace(pace(e))])];download('walking-tracker.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'),'text/csv')}
+$('backupBtn').onclick=()=>download('walking-tracker-backup.json',JSON.stringify({version:1,entries},null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.entries))throw Error();if(!confirm(`Replace your current ${entries.length} entries with ${data.entries.length} backup entries?`))return;entries=data.entries;persist();render();alert('Backup restored.')}catch(e){alert('That backup file could not be read.')}ev.target.value=''};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
